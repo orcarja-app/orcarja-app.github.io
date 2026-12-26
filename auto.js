@@ -128,3 +128,23 @@ const keepBase=keepQuote;
 keepQuote=function(){keepBase();registrar(q)};
 addEventListener('online',despachar);
 despachar();
+
+/* Microfone: mostra o que está sendo ouvido e, ao parar, já monta o orçamento. */
+const AVISOS={'not-allowed':'O microfone está bloqueado. Toque no cadeado ao lado do endereço e permita o microfone.','service-not-allowed':'Este navegador não deixa usar a voz. Abra o site no Chrome.','audio-capture':'Não encontrei um microfone neste aparelho.','network':'A voz precisa de internet. Confira a conexão.','no-speech':'Não ouvi nada. Toque e fale de novo.'};
+mic=function(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const caixa=()=>{const t=$('#txt');if(t&&t.closest('details'))t.closest('details').open=true;return t};
+  const aviso=m=>{if($('#st'))$('#st').textContent=m};
+  if(rec){rec.stop();return}
+  if(!SR){caixa()?.focus();return aviso('Este navegador não reconhece voz. Use o microfone do teclado no campo abaixo.')}
+  const base=(caixa()?.value||'').trim();
+  let ouviu=false,erro='';
+  rec=new SR();rec.lang='pt-BR';rec.continuous=true;rec.interimResults=true;
+  rec.onresult=e=>{ouviu=true;said=(base+' '+[...e.results].map(r=>r[0].transcript).join(' ')).trim();const t=caixa();if(t)t.value=said};
+  rec.onerror=e=>{erro=e.error;caixa()?.focus();aviso(AVISOS[e.error]||'O microfone falhou ('+e.error+'). Digite no campo abaixo.')};
+  rec.onend=()=>{rec=null;$('#mic')?.classList.remove('on');
+    if(ouviu&&!erro&&tab==='novo'&&said){const t=said;said='';newQuote(t)}
+    else if(!erro)aviso('Não ouvi nada. Toque e fale de novo.')};
+  try{rec.start();$('#mic').classList.add('on');aviso('Ouvindo... toque de novo para montar o orçamento.')}
+  catch(e){rec=null;aviso('Não consegui ligar o microfone. Digite no campo abaixo.')}
+};
