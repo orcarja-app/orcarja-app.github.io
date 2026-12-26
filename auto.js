@@ -49,10 +49,12 @@ function sugerirMao(){
   for(const itens of Object.values(pecas)){
     if(itens.some(i=>i.manual||(i.price>0&&!i.sug)))continue;
     const valor=varias||itens.some(i=>i.ref!=='pint')?800:600;
+    /* o valor da peça é dividido entre os serviços dela; a sobra vai no primeiro */
+    const cada=Math.floor(valor/itens.length);
     itens.forEach((i,n)=>{
       const c=cat.find(c=>c.id===i.ref);
-      i.sug=n===0;i.incluso=n>0;i.price=n?0:valor;
-      i.detail=n?'incluso na mão de obra desta peça':(c?c.detail:'mão de obra');
+      i.sug=true;i.incluso=false;i.price=n?cada:valor-cada*(itens.length-1);
+      i.detail=c?c.detail:'mão de obra';
     });
   }
 }
