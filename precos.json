@@ -1,0 +1,20 @@
+{
+  "pesquisa": "26/12/2026",
+  "carros": [
+    { "carro": "onix", "de": 2020, "ate": 2025, "pecas": {
+      "para-choque dianteiro": [["paralela", 276, "Jocar, para pintar"], ["original", 952.18, "Grupo Jorlan"]],
+      "farol": [["paralela", 399, "Mercado Livre, sem LED"]],
+      "capô": [["paralela", 1475.98, "Autoglass, marca Phika"], ["original", 1906.99, "Metropeças"]],
+      "para-lama dianteiro": [["paralela", 381, "Jocar, Tong Yang"], ["original", 662.92, "Mercado Livre"]]
+    } },
+    { "carro": "hb20", "de": 2020, "ate": 2022, "pecas": {
+      "para-choque dianteiro": [["paralela", 352.68, "Autoglass"], ["original", 854.90, "São Paulo Auto Peças"]],
+      "capô": [["paralela", 1135, "Mercado Livre"], ["original", 1799, "Mercado Livre"]],
+      "para-lama dianteiro": [["paralela", 499.90, "Mercado Livre"], ["original", 774.89, "Mercado Livre"]]
+    } },
+    { "carro": "gol", "de": 2013, "ate": 2016, "pecas": {
+      "para-choque dianteiro": [["paralela", 294.20, "Mercado Livre"], ["original", 899, "Mercado Livre"]],
+      "capô": [["paralela", 1360, "Mercado Livre, marca Centauro"], ["original", 1899.99, "Mercado Livre"]]
+    } }
+  ]
+}
