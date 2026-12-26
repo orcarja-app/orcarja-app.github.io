@@ -98,7 +98,7 @@ views.loja=()=>lojaAuto().replace('<label>Logo</label>',`<label>Preço de peça 
 
 /* Cole aqui o endereço /exec do Apps Script. Vazio = usa o precos.json.
    Se o script não responder, vale a última tabela guardada no celular. */
-const PLANILHA='';
+const PLANILHA='https://script.google.com/macros/s/AKfycbxnxiTiwz7fSGIcVi9Iw-mH_MKcUF__RqFmp01NQaGx6_1322owVwtvEGis-hLFyhh-/exec';
 fetch(PLANILHA||'precos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).then(t=>{if(Array.isArray(t.carros)&&t.carros.length){TAB=t;save('oj_tabela',t);if(tab==='orc')render()}}).catch(()=>{});
 render();
 
@@ -200,3 +200,23 @@ render();
 
 /* Nissan Tiida: nome reconhecido na fala e desenho de hatch */
 if(!hasWord(CARS.p.replace(/,/g,' '),'tiida')){CARS.p+=',tiida';MODELOS.tiida=['hatch',4295,1695,1535]}
+
+/* Peça sem preço na tabela: pede ao Apps Script para procurar na loja. */
+const buscadas=new Set();
+function procurarFaltantes(){
+  if(!PLANILHA||!q)return;
+  const ano=anoDe(q), orc=q.id;
+  if(!ano||!q.carro)return;
+  for(const i of q.items.filter(i=>i.auto&&!i.price)){
+    const peca=i.name.replace(/^Peça: /,''), k=orc+'|'+peca+'|'+q.carro+'|'+ano;
+    if(buscadas.has(k))continue;
+    buscadas.add(k);
+    fetch(PLANILHA+'?'+new URLSearchParams({peca,carro:q.carro,ano})).then(r=>r.json()).then(({achado})=>{
+      if(!achado||q.id!==orc||i.price||!q.items.includes(i))return;
+      i.auto=false;i.price=achado.preco;i.detail='paralela, '+achado.loja+': '+achado.nome;
+      save('oj_draft',q);if(tab==='orc'){const y=scrollY;render();scrollTo(0,y)}
+    }).catch(()=>buscadas.delete(k));
+  }
+}
+const buscaBase=render;
+render=function(){buscaBase();if(tab==='orc')procurarFaltantes()};
