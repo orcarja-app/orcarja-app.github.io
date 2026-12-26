@@ -148,3 +148,52 @@ mic=function(){
   try{rec.start();$('#mic').classList.add('on');aviso('Ouvindo... toque de novo para montar o orçamento.')}
   catch(e){rec=null;aviso('Não consegui ligar o microfone. Digite no campo abaixo.')}
 };
+
+/* ---------- PDF do cliente: visual novo, com endereço clicável ---------- */
+const ENDERECO='SOF Norte, Brasília - DF', MAPA='https://maps.app.goo.gl/w1iSRbmK4DntcTQAA';
+draw=function(d,x){
+  const W=420,M=28,R=W-M;let y=M;
+  const fonte=(s,b)=>{d.setFont('helvetica',b?'bold':'normal');d.setFontSize(s)};
+  const txt=(s,px,py,size,o={})=>{fonte(size,o.b);d.setTextColor(o.c||'#232428');d.text(safe(s),px,py,{align:o.a||'left'})};
+  const linhas=(s,w,size,b)=>{fonte(size,b);return d.splitTextToSize(safe(s),w)};
+  const caixa=(px,py,w,h,cor,r=10)=>{d.setFillColor(cor);d.roundedRect(px,py,w,h,r,r,'F')};
+  const endereco=cfg.endereco||ENDERECO, mapa=/^https:\/\//.test(cfg.mapa||'')?cfg.mapa:MAPA;
+  d.setFillColor('#2d5aa6');d.rect(0,0,W,6,'F');
+  let logou=false;
+  if(cfg.logo){try{const p=d.getImageProperties(cfg.logo),k=Math.min(118/p.width,56/p.height);d.addImage(cfg.logo,M,y,p.width*k,p.height*k);logou=true}catch(e){}}
+  if(!logou||cfg.loja)txt(cfg.loja||'Orçar Já',M,logou?y+68:y+24,13,{b:1});
+  txt('ORÇAMENTO',R,y+12,8,{a:'right',c:'#2d5aa6',b:1});txt('Nº '+x.n,R,y+36,24,{a:'right',b:1});txt(new Date(x.date).toLocaleDateString('pt-BR'),R,y+51,9,{a:'right',c:'#7a7d84'});
+  y+=cfg.loja&&logou?82:70;
+  const contato=[cfg.nome,cfg.fone].filter(Boolean).join('  ·  ');if(contato){txt(contato,M,y,9,{c:'#7a7d84'});y+=13}
+  txt(endereco,M,y,9,{c:'#2d5aa6',b:1});d.link(M,y-9,d.getTextWidth(safe(endereco)),13,{url:mapa});y+=16;
+  const meia=(W-2*M-10)/2;
+  const cli=linhas(x.cliente||'-',meia-24,13,true), car=linhas([x.carro,x.modelo,x.cor].filter(Boolean).join(' ')||'-',meia-24,13,true);
+  const alto=38+Math.max(cli.length,car.length)*16+(x.fone||x.placa?12:0);
+  [[M,'CLIENTE',cli,x.fone],[M+meia+10,'VEÍCULO',car,x.placa?'Placa '+x.placa.toUpperCase():'']].forEach(([px,t,ls,extra])=>{
+    caixa(px,y,meia,alto,'#f1f4f9');txt(t,px+12,y+18,7.5,{b:1,c:'#7a7d84'});ls.forEach((l,n)=>txt(l,px+12,y+35+n*16,13,{b:1}));if(extra)txt(extra,px+12,y+alto-10,8.5,{c:'#7a7d84'})});
+  y+=alto+18;
+  y=holoPDF(d,x,y,M,W);
+  const titulos={MATERIAL:'Material',MAO:'Mão de obra',PECA:'Peças',IMPREVISTO:'Imprevistos'};
+  for(const[k,label]of Object.entries(titulos)){const it=x.items.filter(i=>i.type===k);if(!it.length)continue;
+    y+=6;caixa(M,y,3,12,'#2d5aa6',1.5);txt(label.toUpperCase(),M+10,y+10,9,{b:1,c:'#2d5aa6'});
+    txt(money(it.reduce((s,i)=>s+i.qty*i.price,0)),R,y+10,9,{b:1,c:'#2d5aa6',a:'right'});y+=28;
+    it.forEach((i,n)=>{
+      txt(money(i.qty*i.price),R,y,10.5,{a:'right',b:1});
+      for(const l of linhas(i.name+(i.qty!==1?'  (x'+i.qty+')':''),W-2*M-90,10.5,true)){txt(l,M,y,10.5,{b:1});y+=13}
+      if(i.detail)for(const l of linhas(i.detail,W-2*M-90,8.5)){txt(l,M,y,8.5,{c:'#7a7d84'});y+=11}
+      if(n<it.length-1){d.setDrawColor('#e6e8ee');d.setLineWidth(.7);d.line(M,y-2,R,y-2)}
+      y+=12});
+  }
+  if(+x.desconto){txt('Desconto',M,y+6,10.5);txt('- '+money(x.desconto),R,y+6,10.5,{a:'right',b:1});y+=22}
+  y+=8;caixa(M,y,W-2*M,62,'#232428',16);txt('TOTAL',M+18,y+36,11,{b:1,c:'#9fc6f0'});txt(money(total(x)),R-18,y+40,25,{b:1,c:'#ffffff',a:'right'});y+=82;
+  if(x.obs){for(const l of linhas(x.obs,W-2*M,9.5)){txt(l,M,y,9.5);y+=13}y+=4}
+  txt('Válido por '+cfg.validade+' dias. Pagamento: '+cfg.pag+'.',W/2,y,8.5,{c:'#7a7d84',a:'center'});y+=14;
+  caixa(M,y,W-2*M,34,'#e3f0fb',17);txt('Para aprovar, é só responder APROVO.',W/2,y+21,10,{b:1,c:'#2d5aa6',a:'center'});y+=46;
+  caixa(M,y,W-2*M,52,'#f1f4f9',12);txt('ONDE ESTAMOS',M+14,y+19,7.5,{b:1,c:'#7a7d84'});txt(endereco,M+14,y+36,9.5,{b:1});
+  caixa(R-104,y+12,92,28,'#2d5aa6',14);txt('Abrir no mapa',R-58,y+30,9,{b:1,c:'#ffffff',a:'center'});
+  d.link(M,y,W-2*M,52,{url:mapa});y+=52;
+  return assinaPDF(d,y,W)+M;
+};
+const lojaEnd=views.loja;
+views.loja=()=>lojaEnd().replace('<label>Logo</label>',`<label>Endereço da oficina</label><input data-c="endereco" value="${esc(cfg.endereco||ENDERECO)}"><label>Link do mapa</label><input data-c="mapa" value="${esc(cfg.mapa||MAPA)}"><label>Logo</label>`);
+render();
