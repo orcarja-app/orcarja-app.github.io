@@ -197,3 +197,6 @@ draw=function(d,x){
 const lojaEnd=views.loja;
 views.loja=()=>lojaEnd().replace('<label>Logo</label>',`<label>Endereço da oficina</label><input data-c="endereco" value="${esc(cfg.endereco||ENDERECO)}"><label>Link do mapa</label><input data-c="mapa" value="${esc(cfg.mapa||MAPA)}"><label>Logo</label>`);
 render();
+
+/* Nissan Tiida: nome reconhecido na fala e desenho de hatch */
+if(!hasWord(CARS.p.replace(/,/g,' '),'tiida')){CARS.p+=',tiida';MODELOS.tiida=['hatch',4295,1695,1535]}

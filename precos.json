@@ -15,6 +15,10 @@
     { "carro": "gol", "de": 2013, "ate": 2016, "pecas": {
       "para-choque dianteiro": [["paralela", 294.20, "Mercado Livre"], ["original", 899, "Mercado Livre"]],
       "capô": [["paralela", 1360, "Mercado Livre, marca Centauro"], ["original", 1899.99, "Mercado Livre"]]
+    } },
+    { "carro": "tiida", "de": 2007, "ate": 2013, "pecas": {
+      "para-choque dianteiro": [["paralela", 349.90, "MercadoCar, Cambuci"]],
+      "capô": [["paralela", 837.75, "MercadoCar, Cambuci"]]
     } }
   ]
 }
